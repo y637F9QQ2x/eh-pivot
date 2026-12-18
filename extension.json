@@ -1,0 +1,34 @@
+{
+    "name": "eh-pivot",
+    "version": "1.0.0",
+    "command_name": "eh-pivot",
+    "extension_author": "Kazuma Matsumoto",
+    "original_author": "Kazuma Matsumoto",
+    "repo_url": "https://github.com/y637F9QQ2x/eh-pivot",
+    "help": "Cross-process EH Continuation Target registration for shellcode staging in CET-compatible processes via shared-section dual-map.",
+    "long_help": "Registers a shellcode address as a valid exception-handler continuation target in a remote CET-compatible process using NtSetInformationProcess class 101 (ProcessDynamicEHContinuationTargets).\n\nShellcode is delivered via shared-section dual-map (local RW write, remote RX map) avoiding ALLOCVM_REMOTE and WRITEVM_REMOTE ETW-TI events.\n\nThe target process must have IMAGE_DLLCHARACTERISTICS_EX_CET_COMPAT (Chrome, Edge, .NET 6+, modern MSVC binaries).\n\nReturns the remote RX address and size on success. Execution must be triggered by a separate primitive.\n\nArguments:\n  pid        int     Target process ID (must be CET-compatible)\n  shellcode  file    Shellcode payload (binary)\n\nOutput: <remote_address_hex> <size>\n\nStatus codes:\n  0x00000000  Success\n  0xC00000BB  Target not CET_COMPAT\n  0xC0000022  Access denied",
+    "entrypoint": "go",
+    "depends_on": "coff-loader",
+    "init": "",
+    "files": [
+        {
+            "os": "windows",
+            "arch": "amd64",
+            "path": "eh_pivot.x64.o"
+        }
+    ],
+    "arguments": [
+        {
+            "name": "pid",
+            "desc": "Target process ID (must be a CET-compatible process)",
+            "type": "int",
+            "optional": false
+        },
+        {
+            "name": "shellcode",
+            "desc": "Shellcode payload (binary)",
+            "type": "file",
+            "optional": false
+        }
+    ]
+}
