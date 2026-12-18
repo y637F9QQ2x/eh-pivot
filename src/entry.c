@@ -189,6 +189,12 @@ void go(char *args, int len)
     EHCT_ENTRY  ehTarget;
     EHCT_INFO   ehInfo;
 
+    /* ---- Null-args guard (COFFLoader passes go(NULL, 0)) ----------- */
+    if (!args || len < 4) {
+        BeaconPrintf(CALLBACK_ERROR, "no args");
+        g_init = 0; return;
+    }
+
     /* ---- Parse operator arguments ---------------------------------- */
     BeaconDataParse(&parser, args, len);
     pid = BeaconDataInt(&parser);
