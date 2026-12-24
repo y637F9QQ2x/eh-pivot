@@ -26,7 +26,7 @@ target address.
    target processes.
 3. `PROCESS_SET_INFORMATION` alone suffices (access mask not documented).
 4. Self-process registration blocked (`STATUS_ACCESS_DENIED`) while
-   cross-process succeeds -- undocumented asymmetry.
+   cross-process succeeds (undocumented asymmetry).
 5. Standard user can register in same-user CET-compatible processes.
 
 ## Target requirements
@@ -55,15 +55,14 @@ event plus 1 unusual-class info event.
 
 ## Telemetry documentation
 
-- **ETW-TI kernel events**: MapViewRemote, SetInformationProcess (class 101)
-- **Minifilter IRPs**: None (no file I/O)
-- **Kernel callbacks**: ObRegisterCallbacks fires on NtOpenProcess with
-  mask 0x0208 (SET_INFORMATION | VM_OPERATION)
-- **Handle access mask**: 0x0208 (no VM_WRITE, no VM_READ, no suspicious masks)
-- **User-mode hook evasion**: Indirect syscalls (Hell's Hall) + return-address
-  spoofing on all calls
-- **Sigma rules**: MapViewRemote correlation rules may flag; class 101
-  SetInformationProcess is not covered by known rule sets
+| Category | Detail |
+|---|---|
+| ETW-TI kernel events | MapViewRemote, SetInformationProcess (class 101) |
+| Minifilter IRPs | None (no file I/O) |
+| Kernel callbacks | ObRegisterCallbacks fires on NtOpenProcess with mask 0x0208 (SET_INFORMATION \| VM_OPERATION) |
+| Handle access mask | 0x0208 (no VM_WRITE, no VM_READ, no suspicious masks) |
+| User-mode hook evasion | Indirect syscalls (Hell's Hall) + return-address spoofing on all calls |
+| Sigma rules | MapViewRemote correlation rules may flag; class 101 SetInformationProcess is not covered by known rule sets |
 
 ## Build
 
@@ -81,11 +80,14 @@ Requires `x86_64-w64-mingw32-gcc` (MinGW-w64 cross toolchain).
 bof_exec eh_pivot.x64.o <pid:int> <shellcode:binary>
 ```
 
-**Arguments:**
-1. `int` -- target PID (must be a CET-compatible process)
-2. `binary` -- shellcode payload
+### Arguments
 
-**Output:** `<remote_address_hex> <size>` on success.
+1. `int` - target PID (must be a CET-compatible process)
+2. `binary` - shellcode payload
+
+### Output
+
+`<remote_address_hex> <size>` on success.
 
 The remote address is the RX-mapped shellcode in the target process,
 registered as an EH continuation target.  Execution must be triggered
@@ -103,10 +105,11 @@ or other mechanism).
 ## OPSEC notes
 
 - Section created with PAGE_EXECUTE_READWRITE (required for dual-map
-  pattern).  This is a tradeoff: section RWX is a telemetry signal,
-  but avoids WRITEVM_REMOTE which is higher priority.
+  pattern).  Section RWX is a telemetry signal, but avoids
+  WRITEVM_REMOTE which is higher priority.
 - Handle opened with minimal mask 0x0208.  No VM_WRITE, no QUERY.
-- All APIs resolved via PEB walk + DJB2 hash -- zero string residue.
+- All APIs resolved via PEB walk and DJB2 hash. No strings remain in the
+  binary.
 - All syscalls dispatched via Hell's Hall SSN resolution + indirect
   syscall gadget in ntdll.
 - Return-address spoofing on all SCALL-compatible calls.
